@@ -4,245 +4,402 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Study Together — Travaille ensemble, même à distance</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+  :root {
+    --bg:#070b1a; --card:rgba(13,18,38,.78); --line:rgba(139,92,246,.25);
+    --violet:#8b5cf6; --pink:#ff2ec4; --cyan:#22d3ee; --green:#2dd4bf; --orange:#fb923c;
+    --text:#eef2ff; --muted:#94a3b8;
+  }
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
-  body {
-    background-color:#050514;
+  body { background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+  .aurora { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .aurora div { position:absolute; width:60vw; height:60vw; border-radius:50%; filter:blur(90px); opacity:.22; animation:drift 18s ease-in-out infinite alternate; }
+  .a1 { background:#8b5cf6; top:-20%; left:-10%; }
+  .a2 { background:#22d3ee; top:10%; right:-15%; animation-delay:-6s; }
+  .a3 { background:#ff2ec4; bottom:-25%; left:20%; animation-delay:-12s; }
+  @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(8vw,6vh) scale(1.15)} }
+  .stars { position:fixed; inset:0; pointer-events:none; z-index:0;
     background-image:
-      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.8), transparent),
-      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,.5), transparent),
-      radial-gradient(1.5px 1.5px at 50% 10%, rgba(255,255,255,.7), transparent),
-      radial-gradient(1px 1px at 70% 40%, rgba(255,255,255,.6), transparent),
-      radial-gradient(1.5px 1.5px at 85% 25%, rgba(255,255,255,.8), transparent),
-      radial-gradient(1px 1px at 90% 70%, rgba(255,255,255,.4), transparent),
-      radial-gradient(1px 1px at 15% 80%, rgba(255,255,255,.5), transparent),
-      radial-gradient(1.5px 1.5px at 60% 75%, rgba(255,255,255,.6), transparent),
-      radial-gradient(circle at 50% 115%, rgba(255,46,196,.35), transparent 55%);
-    background-attachment:fixed;
-    color:#f8e8ff; min-height:100vh;
-  }
-  body::after {
-    content:""; position:fixed; left:-20%; right:-20%; bottom:-5%; height:38vh;
-    background:
-      repeating-linear-gradient(90deg, rgba(255,46,196,.35) 0 2px, transparent 2px 70px),
-      repeating-linear-gradient(0deg, rgba(255,46,196,.35) 0 2px, transparent 2px 34px);
-    transform:perspective(400px) rotateX(55deg);
-    transform-origin:bottom center;
-    pointer-events:none; z-index:0; opacity:.5;
-    -webkit-mask-image:linear-gradient(transparent, #000 40%);
-    mask-image:linear-gradient(transparent, #000 40%);
+      radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 32% 64%, rgba(255,255,255,.45), transparent),
+      radial-gradient(1.5px 1.5px at 52% 12%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 72% 42%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1.5px 1.5px at 86% 26%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 92% 72%, rgba(255,255,255,.35), transparent);
   }
 
-  nav { display:flex; justify-content:space-between; align-items:center; padding:16px 40px; position:sticky; top:0; background:rgba(5,5,20,.8); backdrop-filter:blur(10px); border-bottom:1px solid rgba(255,46,196,.25); z-index:10; }
-  .logo { font-weight:800; font-size:20px; }
-  .logo span { background:linear-gradient(90deg,#ff2ec4,#bd93f9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-  .streak { color:#ffd700; font-weight:700; text-shadow:0 0 10px rgba(255,215,0,.5); }
+  .shell { display:flex; min-height:100vh; position:relative; z-index:1; }
+  .side { width:230px; position:fixed; top:0; bottom:0; left:0; background:rgba(7,10,26,.92); border-right:1px solid var(--line); padding:20px 14px; display:flex; flex-direction:column; gap:6px; z-index:20; backdrop-filter:blur(10px); }
+  .logo { font-weight:800; font-size:18px; display:flex; align-items:center; gap:10px; margin-bottom:14px; padding:0 6px; }
+  .logo-badge { display:inline-flex; width:34px; height:34px; background:linear-gradient(135deg,var(--violet),var(--pink)); border-radius:10px; align-items:center; justify-content:center; box-shadow:0 0 15px rgba(139,92,246,.5); font-size:16px; }
+  .logo .grad { background:linear-gradient(90deg,var(--violet),var(--pink),var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .item { display:flex; gap:10px; align-items:center; padding:11px 14px; border-radius:12px; color:var(--muted); cursor:pointer; font-weight:600; font-size:14px; border:1px solid transparent; }
+  .item:hover { background:rgba(139,92,246,.1); color:#fff; }
+  .item.active { background:linear-gradient(90deg,rgba(139,92,246,.25),rgba(34,211,238,.12)); color:#fff; border-color:var(--line); }
+  .side-user { margin-top:auto; display:flex; gap:10px; align-items:center; padding:10px 12px; border-radius:12px; background:rgba(139,92,246,.1); border:1px solid var(--line); cursor:pointer; font-size:13px; }
 
-  .screen { display:none; max-width:900px; margin:0 auto; padding:30px 20px; position:relative; z-index:1; }
+  .main { margin-left:230px; flex:1; padding:26px 26px 70px; max-width:1050px; }
+  @media(max-width:820px){
+    .side { position:static; width:100%; flex-direction:row; overflow-x:auto; align-items:center; }
+    .logo, .side-user { display:none; }
+    .item { white-space:nowrap; }
+    .main { margin-left:0; padding:18px 14px 60px; }
+  }
+
+  .screen { display:none; position:relative; z-index:1; }
   .screen.active { display:block; animation:fade .4s; }
   @keyframes fade { from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none} }
 
-  .hero { text-align:center; padding:30px 0 25px; }
-  .hero h1 { font-size:clamp(30px,5vw,52px); font-weight:800; }
-  .hero h1 span { background:linear-gradient(90deg,#ff2ec4,#bd93f9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 0 15px rgba(255,46,196,.5)); }
-  .hero p { color:#b8a8c8; margin-top:12px; font-size:17px; }
+  .hello-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  .hello-row h2 { font-size:26px; }
+  .muted { color:var(--muted); font-size:14px; margin-top:4px; }
+  .streak-pill { background:rgba(251,146,60,.12); border:1px solid rgba(251,146,60,.4); color:var(--orange); border-radius:14px; padding:10px 16px; font-weight:800; box-shadow:0 0 15px rgba(251,146,60,.2); text-align:center; }
+  .streak-pill .mini { display:block; font-size:11px; color:var(--muted); font-weight:600; }
 
-  .name-row { display:flex; gap:10px; align-items:center; justify-content:center; margin-bottom:18px; }
-  .name-row label { margin:0; color:#b8a8c8; font-size:14px; }
-  .name-row input { width:200px; padding:10px; border-radius:999px; border:1px solid rgba(255,46,196,.3); background:#140a1f; color:#f8e8ff; outline:none; }
-  .name-row input:focus { border-color:#ff2ec4; box-shadow:0 0 12px rgba(255,46,196,.3); }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; text-align:center; }
+  .stat .ico { display:block; font-size:16px; margin-bottom:6px; }
+  .stat b { display:block; font-size:22px; }
+  .stat span { color:var(--muted); font-size:12px; }
+  .t-cyan{color:var(--cyan);} .t-violet{color:var(--violet);} .t-pink{color:var(--pink);} .t-green{color:var(--green);} .t-orange{color:var(--orange);}
 
-  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
-  .stat { background:rgba(20,10,31,.8); border:1px solid rgba(255,46,196,.3); border-radius:14px; padding:16px; text-align:center; box-shadow:0 0 20px rgba(255,46,196,.12); }
-  .stat b { display:block; font-size:22px; color:#ff79c6; text-shadow:0 0 8px rgba(255,46,196,.5); }
-  .stat span { color:#b8a8c8; font-size:12px; }
-
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
-  .card { background:rgba(20,10,31,.8); border:1px solid rgba(255,46,196,.3); border-radius:18px; padding:24px; box-shadow:0 0 20px rgba(255,46,196,.12); }
-  .card h2 { margin-bottom:16px; font-size:18px; }
-  label { display:block; font-size:13px; color:#b8a8c8; margin:10px 0 6px; }
-  input, select, textarea { width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,46,196,.3); background:#0a0514; color:#f8e8ff; outline:none; font-size:15px; font-family:inherit; }
-  input:focus, textarea:focus { border-color:#ff2ec4; box-shadow:0 0 12px rgba(255,46,196,.3); }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; margin-bottom:16px; position:relative; }
+  .card h2 { margin-bottom:14px; font-size:17px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 6px; }
+  input, select, textarea { width:100%; padding:12px; border-radius:12px; border:1px solid var(--line); background:rgba(7,10,26,.8); color:var(--text); outline:none; font-size:15px; font-family:inherit; }
+  input:focus, textarea:focus { border-color:var(--violet); box-shadow:0 0 12px rgba(139,92,246,.3); }
   textarea { resize:vertical; }
-  .check { display:flex; align-items:center; gap:8px; margin-top:12px; color:#b8a8c8; font-size:14px; }
+  .check { display:flex; align-items:center; gap:8px; margin-top:12px; color:var(--muted); font-size:14px; }
   .check input { width:auto; }
-  .btn { width:100%; margin-top:16px; padding:13px; border:none; border-radius:999px; background:#2a1638; color:#f8e8ff; font-weight:700; cursor:pointer; transition:.3s; font-size:15px; }
-  .btn:hover { filter:brightness(1.3); }
+  .btn { width:100%; margin-top:14px; padding:13px; border:none; border-radius:999px; background:#1c2440; color:var(--text); font-weight:700; cursor:pointer; transition:.3s; font-size:15px; }
+  .btn:hover { filter:brightness(1.25); }
   .btn:active { transform:scale(.97); }
-  .btn.primary { background:linear-gradient(90deg,#ff2ec4,#bd93f9); color:#fff; box-shadow:0 0 20px rgba(255,46,196,.5); }
+  .btn.primary { background:linear-gradient(90deg,var(--violet),var(--pink)); color:#fff; box-shadow:0 0 18px rgba(139,92,246,.45); }
+  .btn.cyanb { background:linear-gradient(90deg,var(--cyan),var(--green)); color:#04222b; }
   .btn.danger { background:transparent; border:1px solid rgba(244,63,94,.4); color:#f43f5e; width:auto; padding:10px 16px; }
-  .hint { color:#7a6a8a; font-size:13px; margin-top:12px; }
+  .hint { color:#64748b; font-size:13px; margin-top:10px; }
 
-  .bar { height:10px; background:#2a1638; border-radius:99px; margin-top:14px; overflow:hidden; }
-  .bar-fg { height:100%; background:linear-gradient(90deg,#ff2ec4,#bd93f9); width:0%; transition:.5s; border-radius:99px; box-shadow:0 0 10px rgba(255,46,196,.6); }
+  .week { display:flex; gap:6px; align-items:flex-end; height:90px; }
+  .wbar { flex:1; background:linear-gradient(180deg,var(--green),var(--cyan)); border-radius:6px 6px 0 0; min-height:5px; }
 
-  .history { margin-top:20px; }
-  .h-item { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid rgba(255,46,196,.12); color:#d8c8e8; font-size:14px; }
+  .task { display:flex; gap:10px; align-items:center; padding:8px 0; color:#cbd5e1; font-size:14px; margin:0; }
+  .task input { width:auto; }
+  .task span { flex:1; }
+  .task.done span { text-decoration:line-through; color:#64748b; }
 
-  .pub-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,46,196,.12); }
+  .avs span { display:inline-flex; width:28px; height:28px; border-radius:50%; background:#1c2440; border:1px solid var(--line); align-items:center; justify-content:center; font-size:14px; margin-right:-8px; }
+  .avs { margin-top:10px; padding-left:8px; }
+
+  .robot { position:absolute; right:18px; top:14px; font-size:42px; filter:drop-shadow(0 0 14px rgba(139,92,246,.9)); animation:float 3s ease-in-out infinite; }
+  @keyframes float { 50%{transform:translateY(-6px)} }
+
+  .badges { display:flex; flex-wrap:wrap; gap:10px; }
+  .badge { background:#1c2440; border:1px solid var(--line); padding:8px 12px; border-radius:12px; font-size:13px; display:flex; gap:6px; align-items:center; }
+  .badge.locked { opacity:.35; filter:grayscale(1); }
+
+  .coach-chat { max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+  .msg { padding:10px 14px; border-radius:14px; font-size:14px; max-width:85%; line-height:1.45; }
+  .msg.bot { background:#1c2440; align-self:flex-start; border:1px solid var(--line); }
+  .msg.me { background:linear-gradient(90deg,var(--violet),var(--pink)); align-self:flex-end; color:#fff; }
+  .coach-row { display:flex; gap:8px; margin-top:12px; }
+  .coach-row input { flex:1; margin-top:0; }
+  .coach-row .btn { width:auto; margin-top:0; padding:12px 20px; }
+
+  .h-item { display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid rgba(139,92,246,.12); color:#cbd5e1; font-size:14px; }
+
+  .pub-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(139,92,246,.12); }
   .pub-item .info b { display:block; font-size:15px; }
-  .pub-item .info span { color:#b8a8c8; font-size:13px; }
-  .pub-join { background:linear-gradient(90deg,#ff2ec4,#bd93f9); color:#fff; border:none; border-radius:999px; padding:8px 16px; font-weight:700; cursor:pointer; box-shadow:0 0 12px rgba(255,46,196,.4); }
+  .pub-item .info span { color:var(--muted); font-size:13px; }
+  .pub-join { background:linear-gradient(90deg,var(--cyan),var(--green)); color:#04222b; border:none; border-radius:999px; padding:8px 16px; font-weight:700; cursor:pointer; }
 
-  .board-item { display:flex; align-items:center; gap:10px; padding:10px 6px; border-bottom:1px solid rgba(255,46,196,.12); }
+  .board-item { display:flex; align-items:center; gap:10px; padding:10px 6px; border-bottom:1px solid rgba(139,92,246,.12); }
   .board-item .rank { font-size:18px; width:34px; text-align:center; }
   .board-item .who { flex:1; }
   .board-item .who b { display:block; font-size:15px; }
-  .board-item .who span { color:#b8a8c8; font-size:12px; }
-  .board-item .time { color:#ff79c6; font-weight:800; text-shadow:0 0 6px rgba(255,46,196,.4); }
-  .board-item.me { background:rgba(255,46,196,.08); border-radius:10px; }
+  .board-item .who span { color:var(--muted); font-size:12px; }
+  .board-item .time { color:var(--orange); font-weight:800; }
+  .board-item.me { background:rgba(251,146,60,.08); border-radius:10px; }
 
   .session-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
   .session-head h2 { font-size:24px; }
-  .session-head p { color:#b8a8c8; margin-top:4px; }
-  .code-badge { background:rgba(20,10,31,.8); border:1px dashed #ff2ec4; border-radius:12px; padding:10px 16px; color:#ff79c6; box-shadow:0 0 12px rgba(255,46,196,.2); }
+  .session-head p { color:var(--muted); margin-top:4px; }
+  .code-badge { background:var(--card); border:1px dashed var(--violet); border-radius:12px; padding:10px 16px; color:var(--violet); }
 
-  .timer-card { background:rgba(20,10,31,.8); border:1px solid rgba(255,46,196,.35); border-radius:20px; text-align:center; padding:40px 20px; margin-top:24px; box-shadow:0 0 30px rgba(255,46,196,.18); }
-  .status { display:inline-block; padding:8px 18px; border-radius:999px; font-weight:700; margin-bottom:16px; }
-  .status.work { background:rgba(74,222,128,.12); color:#4ade80; box-shadow:0 0 10px rgba(74,222,128,.2); }
-  .status.break { background:rgba(245,158,11,.12); color:#fbbf24; box-shadow:0 0 10px rgba(245,158,11,.2); }
+  .timer-card { background:var(--card); border:1px solid rgba(139,92,246,.35); border-radius:20px; text-align:center; padding:36px 18px; margin-top:20px; box-shadow:0 0 30px rgba(139,92,246,.15); }
+  .status { display:inline-block; padding:8px 18px; border-radius:999px; font-weight:700; margin-bottom:14px; }
+  .status.work { background:rgba(45,212,191,.12); color:var(--green); }
+  .status.break { background:rgba(251,146,60,.12); color:var(--orange); }
 
-  .ring-wrap { position:relative; width:min(260px,70vw); margin:0 auto; }
+  .ring-wrap { position:relative; width:min(250px,70vw); margin:0 auto; }
   .ring { width:100%; height:auto; transform:rotate(-90deg); display:block; }
-  .ring-bg { fill:none; stroke:#2a1638; stroke-width:10; }
-  .ring-fg { fill:none; stroke:url(#g); stroke-width:10; stroke-linecap:round; stroke-dasharray:742; stroke-dashoffset:0; transition:stroke-dashoffset 1s linear; filter:drop-shadow(0 0 10px rgba(255,46,196,.9)); }
-  .timer { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:clamp(40px,9vw,58px); font-weight:800; color:#ff79c6; text-shadow:0 0 20px rgba(255,46,196,.7), 0 0 40px rgba(189,147,249,.4); font-variant-numeric:tabular-nums; }
+  .ring-bg { fill:none; stroke:#1c2440; stroke-width:10; }
+  .ring-fg { fill:none; stroke:url(#g); stroke-width:10; stroke-linecap:round; stroke-dasharray:742; stroke-dashoffset:0; transition:stroke-dashoffset 1s linear; filter:drop-shadow(0 0 8px rgba(139,92,246,.8)); }
+  .timer { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:clamp(38px,9vw,56px); font-weight:800; color:#e9d5ff; text-shadow:0 0 20px rgba(139,92,246,.6); font-variant-numeric:tabular-nums; }
 
-  .timer-btns { display:flex; gap:10px; justify-content:center; margin-top:24px; flex-wrap:wrap; }
-  .timer-btns .btn { width:auto; padding:12px 24px; margin-top:0; }
+  .timer-btns { display:flex; gap:10px; justify-content:center; margin-top:22px; flex-wrap:wrap; }
+  .timer-btns .btn { width:auto; padding:12px 22px; margin-top:0; }
 
-  .taskscard { margin-top:24px; }
+  body.focus .side, body.focus .session-head, body.focus .participants, body.focus .taskscard { display:none; }
+  body.focus .main { margin-left:0; }
+  body.focus .timer-card { margin-top:10vh; }
+
+  .taskscard { margin-top:20px; }
   .taskscard h3 { margin-bottom:10px; }
-  .task { display:flex; gap:10px; align-items:center; padding:8px 0; color:#d8c8e8; font-size:14px; margin:0; }
-  .task input { width:auto; }
-  .task.done span { text-decoration:line-through; color:#7a6a8a; }
 
-  .participants { margin-top:24px; background:rgba(20,10,31,.8); border:1px solid rgba(255,46,196,.3); border-radius:18px; padding:20px; box-shadow:0 0 20px rgba(255,46,196,.12); }
+  .participants { margin-top:20px; }
   .participants h3 { margin-bottom:12px; }
   .person { display:flex; align-items:center; gap:10px; padding:10px 0; }
   .dot { width:10px; height:10px; border-radius:50%; }
-  .dot.work { background:#4ade80; box-shadow:0 0 10px #4ade80; }
-  .dot.break { background:#fbbf24; box-shadow:0 0 10px #fbbf24; }
-  .dot.ready { background:#7a6a8a; }
+  .dot.work { background:var(--green); box-shadow:0 0 10px var(--green); }
+  .dot.break { background:var(--orange); box-shadow:0 0 10px var(--orange); }
+  .dot.ready { background:#64748b; }
+  .dot.away { background:#f43f5e; box-shadow:0 0 10px #f43f5e; }
 
-  .celebrate { position:fixed; inset:0; background:rgba(5,2,10,.85); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:150; }
+  .celebrate { position:fixed; inset:0; background:rgba(4,6,14,.85); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:150; }
   .celebrate.open { display:flex; }
-  .cel-card { background:#140a1f; border:1px solid rgba(255,46,196,.6); border-radius:24px; padding:40px 30px; text-align:center; max-width:420px; width:90%; box-shadow:0 0 60px rgba(255,46,196,.5); animation:pop .4s; position:relative; z-index:2; }
+  .cel-card { background:#0d1226; border:1px solid rgba(139,92,246,.6); border-radius:24px; padding:38px 28px; text-align:center; max-width:420px; width:90%; box-shadow:0 0 60px rgba(139,92,246,.45); animation:pop .4s; position:relative; z-index:2; }
   @keyframes pop { from{transform:scale(.7); opacity:0} to{transform:scale(1); opacity:1} }
-  .cel-emoji { font-size:60px; }
-  .cel-card h2 { margin:10px 0; color:#ff79c6; }
-  .cel-card p { color:#b8a8c8; }
-  .cel-card p b { color:#ff2ec4; }
-  .cel-card .btn { max-width:220px; margin:20px auto 0; }
+  .cel-emoji { font-size:56px; }
+  .cel-card h2 { margin:10px 0; color:var(--pink); }
+  .cel-card p { color:var(--muted); }
+  .cel-card p b { color:var(--violet); }
+  .cel-card .btn { max-width:220px; margin:18px auto 0; }
   .confetti { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
   .confetti span { position:absolute; top:-10px; width:10px; height:14px; border-radius:2px; animation:fall linear forwards; }
   @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
 
-  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:#140a1f; border:1px solid #ff2ec4; padding:12px 24px; border-radius:999px; transition:.4s; opacity:0; z-index:100; box-shadow:0 0 20px rgba(255,46,196,.5); }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:#0d1226; border:1px solid var(--violet); padding:12px 24px; border-radius:999px; transition:.4s; opacity:0; z-index:100; box-shadow:0 0 20px rgba(139,92,246,.5); }
   .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
 </style>
 </head>
 <body>
+<div class="aurora"><div class="a1"></div><div class="a2"></div><div class="a3"></div></div>
+<div class="stars"></div>
+<div class="shell">
 
-<nav>
-  <div class="logo">🤝 Study<span>Together</span></div>
-  <div class="streak">🔥 <span id="streak">0</span> jour</div>
-</nav>
+<aside class="side">
+  <div class="logo"><span class="logo-badge">🤝</span><span class="grad">StudyTogether</span></div>
+  <div class="item active" data-tab="home" onclick="goTab('home')">🏠 Accueil</div>
+  <div class="item" data-tab="plan" onclick="goTab('plan')">📅 Planning</div>
+  <div class="item" data-tab="sessions" onclick="goTab('sessions')">⏱️ Sessions</div>
+  <div class="item" data-tab="stats" onclick="goTab('stats')">📊 Statistiques</div>
+  <div class="item" data-tab="board" onclick="goTab('board')">🏆 Classement</div>
+  <div class="item" data-tab="profile" onclick="goTab('profile')">👤 Profil</div>
+  <div class="item" data-tab="settings" onclick="goTab('settings')">⚙️ Paramètres</div>
+  <div class="side-user" onclick="goTab('profile')">👤 <span id="sideName">Anonyme</span></div>
+</aside>
 
-<!-- ÉCRAN ACCUEIL -->
+<main class="main">
+
+<!-- 🏠 ACCUEIL -->
 <section id="screen-home" class="screen active">
-  <div class="hero">
-    <h1>Travaille ensemble,<br><span>même à distance.</span></h1>
-    <p>Crée une session de travail, invite tes amis, et avancez ensemble. 💪</p>
-  </div>
-
-  <div class="name-row">
-    <label>👤 Ton nom :</label>
-    <input id="myName" placeholder="Ex : Alex">
+  <div class="hello-row">
+    <div><h2 id="hello">Hello 👋</h2><p class="muted">Prêt à conquérir ta journée ?</p></div>
+    <div class="streak-pill">🔥 <span id="streak">0</span> jours<span class="mini">ton streak</span></div>
   </div>
 
   <div class="stats">
-    <div class="stat"><b id="statStreak">0</b><span>jours de streak 🔥</span></div>
-    <div class="stat"><b id="statTotal">0 min</b><span>temps total travaillé</span></div>
-    <div class="stat"><b id="statSessions">0</b><span>sessions comptées</span></div>
+    <div class="stat"><span class="ico">⏱️</span><b id="statToday" class="t-cyan">0m</b><span>aujourd’hui</span></div>
+    <div class="stat"><span class="ico">🎯</span><b id="statGoalPct" class="t-green">0%</b><span id="statGoalSub">0m / 120m</span></div>
+    <div class="stat"><span class="ico">📚</span><b id="statSessions" class="t-violet">0</b><span>sessions</span></div>
   </div>
 
-  <div class="card" style="margin-bottom:20px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-      <h2 style="margin:0;">Objectif du jour 🎯</h2>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <input id="dailyMin" type="number" min="10" step="10" style="width:90px;" onchange="setDaily()">
-        <span style="color:#b8a8c8;">min</span>
-      </div>
+  <div class="card" id="overloadCard" style="display:none; border-color:rgba(251,146,60,.5);">
+    <h2 class="t-orange">🧠 Surcharge détectée</h2>
+    <p id="overloadTxt" style="color:#cbd5e1; font-size:14px;"></p>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin-bottom:0;">
+      <h2 class="t-pink">Aujourd’hui ✅</h2>
+      <div id="todayList"></div>
+      <button class="btn" onclick="addToday()">+ Ajouter une tâche</button>
     </div>
-    <div class="bar"><div class="bar-fg" id="dailyBar"></div></div>
-    <p class="hint" id="dailyTxt"></p>
+    <div class="card" id="nextCard" style="display:none; margin-bottom:0;">
+      <h2 class="t-cyan">Prochaine session 📅</h2>
+      <div id="nextInfo"></div>
+      <div class="avs"><span>🧑</span><span>🧑</span><span>🧑</span></div>
+      <button class="btn cyanb" id="nextJoin">Rejoindre</button>
+    </div>
   </div>
 
-  <div class="cards">
-    <div class="card">
-      <h2>Créer une session</h2>
+  <div class="card" style="margin-top:16px;">
+    <div class="robot">🤖</div>
+    <h2 class="t-violet">Coach IA</h2>
+    <div id="coachChat" class="coach-chat"></div>
+    <div class="coach-row">
+      <input id="coachInput" placeholder="Écris à ton coach… (ex : je suis fatigué)">
+      <button class="btn primary" onclick="coachSend()">Envoyer</button>
+    </div>
+    <p class="hint">Essaie : « j’ai 2 h », « je stresse », « montre mes progrès ». 🧠</p>
+  </div>
+</section>
+
+<!-- 📅 PLANNING -->
+<section id="screen-plan" class="screen">
+  <div class="card">
+    <h2 class="t-cyan">Ajouter au planning ➕</h2>
+    <label>Titre</label>
+    <input id="aTitle" placeholder="Ex : Projet C, Examen maths…">
+    <label>Type</label>
+    <select id="aType">
+      <option value="📚 Cours"> Cours</option>
+      <option value="📝 Devoir">📝 Devoir</option>
+      <option value="🎓 Examen">🎓 Examen</option>
+      <option value="🚀 Projet">🚀 Projet</option>
+    </select>
+    <label>Date & heure</label>
+    <input type="datetime-local" id="aWhen">
+    <button class="btn cyanb" onclick="addAgenda()">Ajouter 📅</button>
+  </div>
+  <div class="card">
+    <h2 class="t-cyan">Ma semaine 🗓️</h2>
+    <div id="agendaList"></div>
+    <button class="btn primary" onclick="smartDay()">✨ Suggérer ma journée</button>
+    <p class="hint">Le planning intelligent crée tes tâches du jour automatiquement.</p>
+  </div>
+  <div class="card" id="planCard" style="display:none;">
+    <h2 class="t-violet">Sessions à venir 🤝</h2>
+    <div id="planList"></div>
+  </div>
+</section>
+
+<!-- ⏱️ SESSIONS -->
+<section id="screen-sessions" class="screen">
+  <div class="grid2">
+    <div class="card" style="margin-bottom:0;">
+      <h2 class="t-violet">Créer une session</h2>
       <label>Nom de la session</label>
       <input id="sName" placeholder="Révision Python">
+      <label>Matière</label>
+      <input id="sSubject" placeholder="Ex : Python, Maths, C…">
       <label>Objectif</label>
       <input id="sGoal" placeholder="Terminer les exercices 1 à 5">
-      <label>Objectifs à accomplir (un par ligne, optionnel)</label>
-      <textarea id="sTasks" rows="3" placeholder="Ex :&#10;Exercice 1&#10;Exercice 2"></textarea>
+      <button class="btn" onclick="splitGoal()">✨ Découper mon objectif</button>
+      <label>Objectifs à accomplir (un par ligne)</label>
+      <textarea id="sTasks" rows="4" placeholder="Ex :&#10;Exercice 1&#10;Exercice 2"></textarea>
       <label>Durée</label>
       <select id="sDuration">
         <option value="25">25 min</option>
         <option value="50" selected>50 min</option>
         <option value="90">1 h 30</option>
       </select>
+      <label>Difficulté</label>
+      <select id="sDiff">
+        <option value="facile">Facile</option>
+        <option value="moyen" selected>Moyen</option>
+        <option value="difficile">Difficile</option>
+      </select>
       <label>Date & heure (optionnel)</label>
       <input type="datetime-local" id="sWhen">
       <label>Amis invités (optionnel)</label>
       <input id="sInvited" placeholder="Ex : Sam, Lina">
-      <label class="check"><input type="checkbox" id="sPublic" checked> Session publique 🌍 (n’importe qui peut rejoindre)</label>
+      <label class="check"><input type="checkbox" id="sPublic" checked> Session publique 🌍</label>
       <button class="btn primary" onclick="createSession()">Créer la session 🚀</button>
     </div>
-    <div class="card">
-      <h2>Rejoindre une session</h2>
+    <div class="card" style="margin-bottom:0;">
+      <h2 class="t-cyan">Rejoindre une session</h2>
       <label>Code de la session</label>
       <input id="joinCode" placeholder="Ex : AB12">
-      <button class="btn" onclick="joinSession()">Rejoindre 🤝</button>
+      <button class="btn cyanb" onclick="joinSession()">Rejoindre 🤝</button>
       <p class="hint">Le code s’affiche quand un ami crée une session.</p>
+      <div id="publicCard" style="display:none; margin-top:16px;">
+        <h2 class="t-green">Sessions publiques 🌍</h2>
+        <div id="publicList"></div>
+        <p class="hint">Tu es seul ? Rejoins un groupe. 💛</p>
+      </div>
     </div>
   </div>
+</section>
 
-  <div class="card" id="planCard" style="display:none; margin-top:20px;">
-    <h2>À venir 📅</h2>
-    <div id="planList"></div>
-    <p class="hint">Tes sessions planifiées. Rejoins-les à l’heure !</p>
+<!-- 📊 STATS -->
+<section id="screen-stats" class="screen">
+  <div class="stats">
+    <div class="stat"><span class="ico">🔥</span><b id="statStreak" class="t-orange">0</b><span>streak</span></div>
+    <div class="stat"><span class="ico">⏱️</span><b id="statTotal2" class="t-pink">0 min</b><span>temps total</span></div>
+    <div class="stat"><span class="ico">📚</span><b id="statSessions2" class="t-violet">0</b><span>sessions</span></div>
   </div>
-
-  <div class="card" id="publicCard" style="display:none; margin-top:20px;">
-    <h2>Sessions publiques 🌍</h2>
-    <div id="publicList"></div>
-    <p class="hint">Tu es seul ? Rejoins un groupe et travaille accompagné. 💛</p>
+  <div class="card">
+    <h2 class="t-green">Ton évolution 🌱 (7 derniers jours)</h2>
+    <div class="week" id="weekBars"></div>
+    <p class="hint">Chaque barre = un jour. Regarde-la grandir. 💪</p>
   </div>
-
-  <div class="card" id="boardCard" style="display:none; margin-top:20px;">
-    <h2>Classement 🏆</h2>
-    <div id="boardList"></div>
-    <p class="hint">Le classement du groupe, basé sur le temps total travaillé.</p>
+  <div class="card" id="subjCard" style="display:none;">
+    <h2 class="t-pink">Tes matières 📊</h2>
+    <div id="subjList"></div>
   </div>
-
-  <div class="card history" id="historyCard" style="display:none">
-    <h2>Historique 📚</h2>
+  <div class="card" id="historyCard" style="display:none;">
+    <h2 class="t-pink">Historique 📚</h2>
     <div id="historyList"></div>
   </div>
 </section>
 
-<!-- ÉCRAN SESSION -->
+<!-- 🏆 CLASSEMENT -->
+<section id="screen-board" class="screen">
+  <div class="card">
+    <h2 class="t-orange">Défi du groupe 🏆</h2>
+    <div class="bar" style="height:12px;"><div class="bar-fg" id="chalBar" style="background:linear-gradient(90deg,var(--orange),var(--pink));"></div></div>
+    <p class="hint" id="chalTxt"></p>
+  </div>
+  <div class="card">
+    <h2 class="t-orange">Classement 🏆</h2>
+    <div id="boardList"></div>
+    <p class="hint">Basé sur le temps total travaillé. Optionnel, pour se motiver. 💛</p>
+  </div>
+</section>
+
+<!-- 👤 PROFIL -->
+<section id="screen-profile" class="screen">
+  <div class="card" style="text-align:center;">
+    <div style="font-size:54px;">🧑</div>
+    <h2 id="profName" style="margin:6px 0;">Anonyme</h2>
+    <p class="hint" style="margin-top:0;">Étudiant·e sur Study Together 💜</p>
+    <div class="stats" style="margin-top:14px; margin-bottom:0;">
+      <div class="stat"><b id="profStreak" class="t-orange">0</b><span>streak 🔥</span></div>
+      <div class="stat"><b id="profTotal" class="t-pink">0 min</b><span>total</span></div>
+      <div class="stat"><b id="profSess" class="t-violet">0</b><span>sessions</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 class="t-orange">Mes badges 🏅</h2>
+    <div class="badges" id="badgeList"></div>
+  </div>
+</section>
+
+<!-- ⚙️ PARAMÈTRES -->
+<section id="screen-settings" class="screen">
+  <div class="card">
+    <h2 class="t-orange">Paramètres ⚙️</h2>
+    <label>Ton nom</label>
+    <input id="setName" placeholder="Ex : Salemata">
+    <label>Objectif du jour (min)</label>
+    <input id="setDaily" type="number" min="10" step="10">
+    <label>Durée par défaut</label>
+    <select id="setDur">
+      <option value="25">25 min</option>
+      <option value="50" selected>50 min</option>
+      <option value="90">1 h 30</option>
+    </select>
+    <label class="check"><input type="checkbox" id="setSound" checked> Sons 🔔</label>
+    <button class="btn primary" onclick="saveSettingsUI()">Enregistrer ✅</button>
+    <p class="hint">Study Together v2 — Aurora Galaxy 💜</p>
+  </div>
+</section>
+
+<!-- ⏱️ ESPACE DE TRAVAIL -->
 <section id="screen-session" class="screen">
   <div class="session-head">
     <div>
       <h2 id="sessName">Session</h2>
       <p id="sessGoal">Objectif</p>
-      <p id="sessWhen" style="display:none; color:#ff79c6; margin-top:4px;"></p>
-      <p id="sessInvited" style="display:none; color:#b8a8c8; margin-top:4px;"></p>
+      <p id="sessSubj" style="display:none; color:var(--pink); margin-top:4px;"></p>
+      <p id="sessDiff" style="display:none; color:var(--muted); margin-top:4px;"></p>
+      <p id="sessWhen" style="display:none; color:var(--cyan); margin-top:4px;"></p>
+      <p id="sessInvited" style="display:none; color:var(--muted); margin-top:4px;"></p>
     </div>
     <div class="code-badge">Code : <b id="sessCode"></b></div>
   </div>
@@ -253,8 +410,9 @@
       <svg class="ring" viewBox="0 0 260 260">
         <defs>
           <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ff2ec4"/>
-            <stop offset="1" stop-color="#bd93f9"/>
+            <stop offset="0" stop-color="#8b5cf6"/>
+            <stop offset=".5" stop-color="#ff2ec4"/>
+            <stop offset="1" stop-color="#22d3ee"/>
           </linearGradient>
         </defs>
         <circle class="ring-bg" cx="130" cy="130" r="118"/>
@@ -264,24 +422,31 @@
     </div>
     <div class="timer-btns">
       <button class="btn primary" id="startBtn" onclick="toggleTimer()">▶️ Lancer</button>
-      <button class="btn" id="modeBtn" onclick="toggleMode()">☕ Faire une pause</button>
+      <button class="btn" id="modeBtn" onclick="toggleMode()">☕ Pause</button>
       <button class="btn" onclick="sendBoost()">💪 Envoyer un 💪</button>
+      <button class="btn" onclick="sendHelp()">🆘 Je bloque</button>
+      <button class="btn" id="awayBtn" onclick="toggleAway()">🔴 Indisponible</button>
+      <button class="btn" id="focusBtn" onclick="toggleFocus()">🌙 Mode focus</button>
       <button class="btn danger" onclick="endSession()">Quitter</button>
     </div>
   </div>
 
   <div class="card taskscard" id="tasksCard" style="display:none;">
-    <h3>Objectifs de la session ✅</h3>
+    <h3 class="t-green">Objectifs de la session ✅</h3>
     <div id="tasksList"></div>
   </div>
 
-  <div class="participants">
+  <div class="card participants">
     <h3>Qui travaille ? (en direct)</h3>
     <div id="participants"></div>
+    <p id="helpLine" class="hint"></p>
     <p id="boostCount" class="hint"></p>
-    <p class="hint">✨ Magie : ouvre cette page dans une 2e fenêtre, rejoins avec le code, et regardez-vous travailler en direct.</p>
+    <p class="hint">✨ Ouvre cette page dans une 2e fenêtre, rejoins avec le code, et regardez-vous travailler en direct.</p>
   </div>
 </section>
+
+</main>
+</div>
 
 <!-- CÉLÉBRATION -->
 <div class="celebrate" id="celebrate">
@@ -311,19 +476,203 @@ try {
   history = JSON.parse(lsGet("st_history") || "[]");
 } catch(e) {}
 
-let durationMin = 50;
-let mode = "work";
-let remaining = 50 * 60;
-let running = false;
-let interval = null;
-let workedSec = 0;
-let sessionName = "Session";
-let goalText = "";
-let currentCode = null;
-let heartbeat = null;
-let lastBoostTs = 0;
+let durationMin = 50, mode = "work", remaining = 50 * 60, running = false;
+let interval = null, workedSec = 0, sessionName = "Session", goalText = "";
+let currentCode = null, heartbeat = null, lastBoostTs = 0, lastHelpTs = 0;
+let manualAway = false, currentSubject = "", lastCons = 0;
 
 const RING = 742;
+
+// ----- PARAMÈTRES -----
+function loadSettings(){ try { return JSON.parse(lsGet("st_settings")) || { sound:true, dur:50 }; } catch(e){ return { sound:true, dur:50 }; } }
+function saveSettingsUI(){
+  lsSet("st_name", document.getElementById("setName").value.trim());
+  lsSet("st_daily", JSON.stringify({ goal: Math.max(10, parseInt(document.getElementById("setDaily").value) || 120) }));
+  lsSet("st_settings", JSON.stringify({
+    sound: document.getElementById("setSound").checked,
+    dur: parseInt(document.getElementById("setDur").value)
+  }));
+  refreshNames(); renderDaily();
+  showToast("Paramètres enregistrés ✅");
+}
+
+// ----- NAVIGATION -----
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+function goTab(name){
+  document.querySelectorAll(".item").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  showScreen("screen-" + name);
+}
+
+function getName(){ return lsGet("st_name") || "Anonyme"; }
+function refreshNames(){
+  document.getElementById("hello").textContent = "Hello " + getName() + " 👋";
+  document.getElementById("sideName").textContent = getName();
+  document.getElementById("profName").textContent = getName();
+}
+
+// ----- CITATIONS -----
+const QUOTES = [
+  "Petit à petit, tu deviens imbattable. 💪",
+  "Travailler ensemble, c’est avancer deux fois plus vite. 🤝",
+  "La motivation vient en commençant. ▶️",
+  "Une session à la fois. 🔥",
+  "Tu n’es pas seul : ton équipe est là. 💜",
+  "Le futur se construit maintenant. ✨",
+  "Fais-le pour toi, d’abord. 🌟",
+  "10 minutes de focus valent 1 heure de stress. 🎯"
+];
+function randomQuote(){ return QUOTES[Math.floor(Math.random() * QUOTES.length)]; }
+
+// ----- COACH IA -----
+function coachMsg(txt, who){
+  const box = document.getElementById("coachChat");
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.textContent = txt;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+function greet(){
+  const h = new Date().getHours();
+  const part = h < 6 ? "La nuit porte conseil… et productivité 🌙" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir";
+  return part + " " + getName() + " ! 👋 Je suis ton coach IA. Dis-moi combien de temps tu as (« j’ai 2 h »), ou comment tu te sens.";
+}
+function planFor(mins){
+  const parts = [];
+  let left = mins;
+  while (left >= 25) {
+    const w = left >= 60 ? 50 : 25;
+    parts.push(w + " min de travail");
+    left -= w;
+    if (left >= 10) { parts.push("10 min de pause"); left -= 10; }
+  }
+  return "Avec " + mins + " min devant toi, voilà ton plan : " + parts.join(" → ") + ". 🎯";
+}
+function coachReply(raw){
+  const t = raw.toLowerCase();
+  const name = getName();
+  const mh = t.match(/(\d+)\s*(h|heure)/);
+  const mm = t.match(/(\d+)\s*min/);
+  if (mh || mm) {
+    let mins = (mh ? parseInt(mh[1]) * 60 : 0) + (mm ? parseInt(mm[1]) : 0);
+    if (mins >= 25) return planFor(mins);
+  }
+  if (t.includes("fatigu") || t.includes("motivat") || t.includes("courage") || t.includes("marre") || t.includes("abandon"))
+    return "Hé " + name + ", c’est normal d’avoir des baisses. 💜 Fais juste 10 minutes, pas plus. Et regarde ton streak : " + streak + " jour(s). Tu tiens déjà. 🔥";
+  if (t.includes("stress") || t.includes("examen") || t.includes("peur") || t.includes("panique"))
+    return "Respiration 4-7-8 : inspire 4 s, retiens 7 s, expire 8 s, trois fois. 🌬️ Puis une session courte de 25 min.";
+  if (t.includes("pause"))
+    return "Pause = 5 à 10 min : lève-toi, bois de l’eau, regarde au loin. 🚰 Pas de téléphone, sinon le cerveau ne récupère pas.";
+  if (t.includes("seul") || t.includes("personne"))
+    return "Tu n’es jamais seul ici. 🤝 Va dans Sessions → les sessions publiques 🌍 : quelqu’un travaille peut-être maintenant.";
+  if (t.includes("streak") || t.includes("progres") || t.includes("stats") || t.includes("temps"))
+    return "Tes chiffres : 🔥 " + streak + " jour(s), ⏱ " + formatTotal(totalMin) + " au total, 📚 " + history.length + " session(s). " + (streak > 0 ? "La régularité, c’est ton super-pouvoir !" : "Commence aujourd’hui : 25 min suffisent.");
+  if (t.includes("organiser") || t.includes("plan") || t.includes("commencer") || t.includes("réviser") || t.includes("reviser") || t.includes("méthode"))
+    return "Méthode : 1) crée une session avec un objectif. 2) clique « ✨ Découper mon objectif ». 3) lance 50 min. 4) coche ce qui est fait. 🎯";
+  if (t.includes("bonjour") || t.includes("salut") || t.includes("coucou")) return greet();
+  if (t.includes("merci")) return "Avec plaisir " + name + ". Au travail, je te regarde. 👀";
+  return "Je suis ton coach IA. 🤖 Essaie : « je suis fatigué », « j’ai 2 h », « comment m’organiser ? », « montre mes progrès ».";
+}
+function coachSend(){
+  const inp = document.getElementById("coachInput");
+  const t = inp.value.trim();
+  if (!t) return;
+  coachMsg(t, "me");
+  inp.value = "";
+  setTimeout(() => coachMsg(coachReply(t), "bot"), 500);
+}
+
+// ----- OBJECTIFS INTELLIGENTS 🎯 -----
+function splitGoal(){
+  const g = document.getElementById("sGoal").value.trim();
+  if (!g) { showToast("Écris d’abord ton objectif 🎯"); return; }
+  const steps = [
+    "Relire le cours / les notes (15 min)",
+    g + " — partie 1 (25 min)",
+    g + " — partie 2 (25 min)",
+    "Vérifier et corriger les erreurs (10 min)"
+  ];
+  document.getElementById("sTasks").value = steps.join("\n");
+  showToast("Objectif découpé en 4 petites étapes ✨");
+}
+
+// ----- PLANNING INTELLIGENT 📅 -----
+function smartDay(){
+  const now = Date.now();
+  const evts = loadAgenda()
+    .filter(e => new Date(e.w).getTime() > now)
+    .sort((a, b) => new Date(a.w) - new Date(b.w))
+    .slice(0, 3);
+  if (!evts.length) { showToast("Ajoute d’abord des événements au planning 📅"); return; }
+  const items = loadTodo();
+  evts.forEach(e => items.push({ t: "Préparer : " + e.t, m: 30, done:false }));
+  saveTodo(items); renderTodo();
+  showToast("Journée suggérée : " + evts.length + " tâches créées ✨");
+}
+
+// ----- TÂCHES DU JOUR + SURCHARGE 🧠 -----
+function loadTodo(){
+  try {
+    const d = JSON.parse(lsGet("st_todo")) || {};
+    if (d.date === new Date().toDateString()) return d.items || [];
+    return [];
+  } catch(e){ return []; }
+}
+function saveTodo(items){ lsSet("st_todo", JSON.stringify({ date:new Date().toDateString(), items })); }
+function addToday(){
+  const t = prompt("Quelle tâche ? (ex : Exos Python)");
+  if (!t) return;
+  const m = parseInt(prompt("Combien de minutes ?", "30")) || 30;
+  const items = loadTodo();
+  items.push({ t, m, done:false });
+  saveTodo(items); renderTodo();
+}
+function toggleTodo(i){
+  const items = loadTodo();
+  items[i].done = !items[i].done;
+  saveTodo(items); renderTodo();
+}
+function renderTodo(){
+  const items = loadTodo();
+  document.getElementById("todayList").innerHTML = items.map((x, i) =>
+    `<label class="task ${x.done ? "done" : ""}"><input type="checkbox" ${x.done ? "checked" : ""} onchange="toggleTodo(${i})"> <span>${x.t}</span> <span class="hint" style="margin:0;">${x.m}m</span></label>`).join("")
+    || "<p class='hint'>Aucune tâche aujourd’hui. Ajoute-la ! ✨</p>";
+  const total = items.reduce((a, x) => a + x.m, 0);
+  const oc = document.getElementById("overloadCard");
+  const goal = loadDaily().goal;
+  if (total > goal * 1.5) {
+    oc.style.display = "block";
+    document.getElementById("overloadTxt").textContent = "Tu as prévu " + total + " min aujourd’hui, c’est beaucoup. 💜 Déplace 1 ou 2 tâches à demain : mieux vaut moins, mais bien fait.";
+  } else oc.style.display = "none";
+}
+
+// ----- SON / FOCUS / INDISPONIBLE -----
+function beep() {
+  if (!loadSettings().sound) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 880; o.type = "sine";
+    g.gain.setValueAtTime(0.001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+    o.start(); o.stop(ctx.currentTime + 0.7);
+  } catch(e){}
+}
+function toggleFocus(){
+  const on = document.body.classList.toggle("focus");
+  document.getElementById("focusBtn").textContent = on ? "☀️ Quitter le focus" : "🌙 Mode focus";
+}
+function toggleAway(){
+  manualAway = !manualAway;
+  document.getElementById("awayBtn").textContent = manualAway ? "🟢 Revenir" : "🔴 Indisponible";
+  updateStatus();
+}
 
 function save() {
   lsSet("st_streak", streak);
@@ -331,12 +680,79 @@ function save() {
   lsSet("st_total", totalMin);
   lsSet("st_history", JSON.stringify(history));
 }
-
 function formatTotal(min) {
   if (min >= 60) return Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0");
   return min + " min";
 }
 
+// ----- BADGES -----
+function renderBadges(){
+  const board = loadBoard();
+  const list = [
+    { e:"🌱", t:"Première session", ok: history.length >= 1 },
+    { e:"🔥", t:"3 jours de streak", ok: streak >= 3 },
+    { e:"⏱️", t:"1 h travaillée", ok: totalMin >= 60 },
+    { e:"📚", t:"10 sessions", ok: history.length >= 10 },
+    { e:"🎯", t:"Objectif du jour atteint", ok: loadDayMin() >= loadDaily().goal },
+    { e:"🤝", t:"Travaillé ensemble", ok: Object.keys(board).length >= 2 }
+  ];
+  document.getElementById("badgeList").innerHTML = list.map(b =>
+    `<div class="badge ${b.ok ? "" : "locked"}">${b.ok ? b.e : "🔒"} ${b.t}</div>`).join("");
+}
+
+// ----- PROGRESSION 🌱 -----
+function renderWeek(){
+  let log = {};
+  try { log = JSON.parse(lsGet("st_daylog")) || {}; } catch(e){}
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i*86400000).toDateString();
+    days.push(log[d] || 0);
+  }
+  const max = Math.max(60, ...days);
+  document.getElementById("weekBars").innerHTML = days.map(m =>
+    `<div class="wbar" style="height:${Math.max(6, Math.round(m / max * 100))}%"></div>`).join("");
+}
+
+// ----- MATIÈRES -----
+function renderSubjects(){
+  const agg = {};
+  history.forEach(h => { const k = h.subj || "Général"; agg[k] = (agg[k] || 0) + h.mins; });
+  const entries = Object.entries(agg).sort((a, z) => z[1] - a[1]).slice(0, 5);
+  const card = document.getElementById("subjCard");
+  if (!entries.length) { card.style.display = "none"; return; }
+  card.style.display = "block";
+  document.getElementById("subjList").innerHTML = entries.map(([k, v]) =>
+    `<div class="h-item"><span>📚 ${k}</span><span>${formatTotal(v)}</span></div>`).join("");
+}
+
+// ----- AGENDA -----
+function loadAgenda(){ try { return JSON.parse(lsGet("st_agenda")) || []; } catch(e){ return []; } }
+function saveAgenda(l){ lsSet("st_agenda", JSON.stringify(l)); }
+function addAgenda(){
+  const t = document.getElementById("aTitle").value.trim();
+  const w = document.getElementById("aWhen").value;
+  if (!t || !w) { showToast("Ajoute un titre et une date 😅"); return; }
+  const l = loadAgenda();
+  l.push({ t, w, type: document.getElementById("aType").value });
+  saveAgenda(l);
+  document.getElementById("aTitle").value = "";
+  renderAgenda();
+  showToast("Ajouté au planning 📅");
+}
+function renderAgenda(){
+  const now = Date.now();
+  const events = loadAgenda()
+    .filter(e => new Date(e.w).getTime() > now - 3600000)
+    .map(e => ({ label: e.type + " — " + e.t, when: new Date(e.w).getTime() }));
+  loadPlan().forEach(p => { if (p.when) events.push({ label: "🤝 Session : " + p.name, when: new Date(p.when).getTime() }); });
+  events.sort((a, b) => a.when - b.when);
+  document.getElementById("agendaList").innerHTML = events.slice(0, 10).map(e =>
+    `<div class="h-item"><span>${e.label}</span><span>${fmtWhen(e.when)}</span></div>`).join("")
+    || "<p class='hint'>Rien de prévu. Ajoute ton premier événement ! ✨</p>";
+}
+
+// ----- OBJECTIF DU JOUR -----
 function loadDaily(){ try { return JSON.parse(lsGet("st_daily")) || { goal:120 }; } catch(e){ return { goal:120 }; } }
 function loadDayMin(){
   try {
@@ -351,57 +767,70 @@ function addDayMin(mins){
   try { d = JSON.parse(lsGet("st_daymin")) || {}; } catch(e){}
   d = (d.date === today) ? { date:today, min:(d.min || 0) + mins } : { date:today, min:mins };
   lsSet("st_daymin", JSON.stringify(d));
-}
-function setDaily(){
-  const g = Math.max(10, parseInt(document.getElementById("dailyMin").value) || 120);
-  lsSet("st_daily", JSON.stringify({ goal:g }));
-  renderDaily();
+  let log = {};
+  try { log = JSON.parse(lsGet("st_daylog")) || {}; } catch(e){}
+  log[today] = (log[today] || 0) + mins;
+  lsSet("st_daylog", JSON.stringify(log));
 }
 function renderDaily(){
   const goal = loadDaily().goal;
   const done = loadDayMin();
-  document.getElementById("dailyMin").value = goal;
-  document.getElementById("dailyBar").style.width = Math.min(100, Math.round(done / goal * 100)) + "%";
-  document.getElementById("dailyTxt").textContent = done + " min faites sur " + goal + " min aujourd’hui" + (done >= goal ? " — objectif atteint 🎉" : "");
+  const pct = Math.min(100, Math.round(done / goal * 100));
+  document.getElementById("statToday").textContent = done >= 60 ? Math.floor(done/60) + "h" + String(done%60).padStart(2,"0") : done + "m";
+  document.getElementById("statGoalPct").textContent = pct + "%";
+  document.getElementById("statGoalSub").textContent = done + "m / " + goal + "m";
 }
 
 function renderStats() {
   document.getElementById("streak").textContent = streak;
   document.getElementById("statStreak").textContent = streak;
-  document.getElementById("statTotal").textContent = formatTotal(totalMin);
+  document.getElementById("statTotal2").textContent = formatTotal(totalMin);
   document.getElementById("statSessions").textContent = history.length;
+  document.getElementById("statSessions2").textContent = history.length;
   const card = document.getElementById("historyCard");
-  const list = document.getElementById("historyList");
   if (history.length) {
     card.style.display = "block";
-    list.innerHTML = history.slice(0, 6).map(h =>
+    document.getElementById("historyList").innerHTML = history.slice(0, 8).map(h =>
       `<div class="h-item"><span>${h.name}</span><span>${h.mins} min</span></div>`).join("");
   } else card.style.display = "none";
 }
 
-function loadPlan(){ try { return JSON.parse(lsGet("st_plan")) || []; } catch(e){ return []; } }
-function savePlan(list){ lsSet("st_plan", JSON.stringify(list)); }
-
-function fmtWhen(w){
-  const d = new Date(w);
-  return d.toLocaleString("fr-FR", { weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+function renderProfile(){
+  refreshNames();
+  document.getElementById("profStreak").textContent = streak;
+  document.getElementById("profTotal").textContent = formatTotal(totalMin);
+  document.getElementById("profSess").textContent = history.length;
+  renderBadges();
 }
 
+// ----- PLAN / RAPPELS -----
+function loadPlan(){ try { return JSON.parse(lsGet("st_plan")) || []; } catch(e){ return []; } }
+function savePlan(list){ lsSet("st_plan", JSON.stringify(list)); }
+function fmtWhen(w){
+  return new Date(w).toLocaleString("fr-FR", { weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+}
 function renderPlan(){
   const now = Date.now();
   const list = loadPlan().filter(p => p.when && new Date(p.when).getTime() > now - 2*3600000);
   list.sort((a, b) => new Date(a.when) - new Date(b.when));
   const card = document.getElementById("planCard");
-  const box = document.getElementById("planList");
-  if (!list.length) { card.style.display = "none"; return; }
-  card.style.display = "block";
-  box.innerHTML = list.map(p => `
-    <div class="pub-item">
-      <div class="info"><b>📅 ${p.name} — ${fmtWhen(p.when)}</b><span>${p.invited && p.invited.length ? "👥 " + p.invited.join(", ") : "Session planifiée"}</span></div>
-      <button class="pub-join" onclick="joinPublic('${p.code}')">Rejoindre</button>
-    </div>`).join("");
+  if (!list.length) { card.style.display = "none"; }
+  else {
+    card.style.display = "block";
+    document.getElementById("planList").innerHTML = list.map(p => `
+      <div class="pub-item">
+        <div class="info"><b>📅 ${p.name} — ${fmtWhen(p.when)}</b><span>${p.invited && p.invited.length ? "👥 " + p.invited.join(", ") : "Session planifiée"}</span></div>
+        <button class="pub-join" onclick="joinPublic('${p.code}')">Rejoindre</button>
+      </div>`).join("");
+  }
+  const next = list[0];
+  const nc = document.getElementById("nextCard");
+  if (next) {
+    nc.style.display = "block";
+    document.getElementById("nextInfo").innerHTML = `<div class="h-item" style="border:none; padding:4px 0;"><span><b>${next.name}</b><br><span style="color:var(--muted); font-size:13px;">${fmtWhen(next.when)}</span></span></div>`;
+    document.getElementById("nextJoin").onclick = () => joinPublic(next.code);
+  } else nc.style.display = "none";
 }
-
 function checkReminders(){
   const now = Date.now();
   let notified = [];
@@ -418,51 +847,52 @@ function checkReminders(){
 }
 setInterval(checkReminders, 30000);
 
+// ----- CLASSEMENT + DÉFI DE GROUPE 🏆 -----
 function loadBoard(){ try { return JSON.parse(lsGet("st_board")) || {}; } catch(e){ return {}; } }
 function saveBoard(b){ lsSet("st_board", JSON.stringify(b)); }
-
 function updateBoard(mins){
   const b = loadBoard();
   const name = getName();
   b[name] = b[name] || { min:0, sess:0 };
-  b[name].min += mins;
-  b[name].sess += 1;
-  saveBoard(b);
-  renderBoard();
+  b[name].min += mins; b[name].sess += 1;
+  saveBoard(b); renderBoard();
 }
-
 function renderBoard(){
   const b = loadBoard();
   const entries = Object.entries(b).sort((a, z) => z[1].min - a[1].min);
-  const card = document.getElementById("boardCard");
   const box = document.getElementById("boardList");
-  if (!entries.length) { card.style.display = "none"; return; }
-  card.style.display = "block";
-  const medals = ["🥇", "🥈", ""];
-  box.innerHTML = entries.map(([name, v], i) => `
-    <div class="board-item ${name === getName() ? "me" : ""}">
-      <div class="rank">${medals[i] || (i + 1)}</div>
-      <div class="who"><b>${name}${name === getName() ? " (toi)" : ""}</b><span>${v.sess} session(s)</span></div>
-      <div class="time">${formatTotal(v.min)}</div>
-    </div>`).join("");
+  if (!entries.length) { box.innerHTML = "<p class='hint'>Pas encore de classement. Crée une session avec un ami ! 🤝</p>"; }
+  else {
+    const medals = ["🥇", "🥈", ""];
+    box.innerHTML = entries.map(([name, v], i) => `
+      <div class="board-item ${name === getName() ? "me" : ""}">
+        <div class="rank">${medals[i] || (i + 1)}</div>
+        <div class="who"><b>${name}${name === getName() ? " (toi)" : ""}</b><span>${v.sess} session(s)</span></div>
+        <div class="time">${formatTotal(v.min)}</div>
+      </div>`).join("");
+  }
+  const total = Object.values(b).reduce((a, v) => a + v.min, 0);
+  const target = 600;
+  document.getElementById("chalBar").style.width = Math.min(100, Math.round(total / target * 100)) + "%";
+  document.getElementById("chalTxt").textContent = "Défi du groupe : " + formatTotal(total) + " / 10 h travaillées ensemble. " + (total >= target ? "Défi réussi 🎉" : "Continuez ! 💪");
 }
 
+// ----- CÉLÉBRATION -----
 function celebrate(mins) {
   document.getElementById("celTitle").textContent = "Bravo, " + getName() + " !";
   let txt = "Tu as travaillé <b>" + mins + " min</b>. Streak : <b>" + streak + " jour(s)</b> 🔥";
   if (currentCode) {
     const s = loadSess();
-    if (s && s.members && Object.keys(s.members).length > 1) txt += "<br>…et tu n’étais pas seul : vous avez avancé <b>ensemble</b> 🤝";
-    if (s && s.tasks && s.tasks.length) {
-      const done = s.tasks.filter(t => t.done).length;
-      txt += "<br>✅ " + done + " objectif(s) accompli(s) sur " + s.tasks.length;
-    }
+    if (s && s.members && Object.keys(s.members).length > 1) txt += "<br>…et vous avez avancé <b>ensemble</b> 🤝";
+    if (s && s.tasks && s.tasks.length) txt += "<br>✅ " + s.tasks.filter(t => t.done).length + " objectif(s) sur " + s.tasks.length;
   }
+  if (lastCons >= 3) txt += "<br>💤 " + lastCons + " sessions d’affilée : prends une vraie pause (marche, eau, loin de l’écran). 🌿";
+  txt += "<br><br>💬 « " + randomQuote() + " »";
   document.getElementById("celText").innerHTML = txt;
   document.getElementById("celebrate").classList.add("open");
   const box = document.getElementById("confetti");
   box.innerHTML = "";
-  const colors = ["#ff2ec4", "#bd93f9", "#ff79c6", "#ffd700", "#f472b6"];
+  const colors = ["#8b5cf6", "#ff2ec4", "#22d3ee", "#2dd4bf", "#fb923c"];
   for (let i = 0; i < 50; i++) {
     const c = document.createElement("span");
     c.style.left = Math.random() * 100 + "%";
@@ -485,44 +915,47 @@ function commitWork() {
     streak = (lastDate === yesterday) ? streak + 1 : 1;
     lastDate = today;
   }
-  history.unshift({ name: sessionName, mins });
+  let cons = { date:"", n:0 };
+  try { cons = JSON.parse(lsGet("st_cons")) || { date:"", n:0 }; } catch(e){}
+  cons = (cons.date === today) ? { date:today, n:cons.n + 1 } : { date:today, n:1 };
+  lsSet("st_cons", JSON.stringify(cons));
+  lastCons = cons.n;
+  history.unshift({ name: sessionName, mins, subj: currentSubject });
   workedSec = 0;
-  save(); renderStats(); renderDaily();
+  save(); renderStats(); renderDaily(); renderSubjects(); renderProfile(); renderWeek();
   updateBoard(mins);
   celebrate(mins);
 }
 
+// ----- SESSIONS PUBLIQUES -----
 function loadPublic(){ try { return JSON.parse(lsGet("st_public")) || []; } catch(e){ return []; } }
 function savePublic(list){ lsSet("st_public", JSON.stringify(list)); }
-
 function renderPublic(){
   const list = loadPublic().filter(p => Date.now() - p.created < 86400000);
   const card = document.getElementById("publicCard");
-  const box = document.getElementById("publicList");
   if (!list.length) { card.style.display = "none"; return; }
   card.style.display = "block";
-  box.innerHTML = list.map(p => `
+  document.getElementById("publicList").innerHTML = list.map(p => `
     <div class="pub-item">
-      <div class="info"><b>${p.name}</b><span>🎯 ${p.goal}</span></div>
+      <div class="info"><b>${p.name}</b><span>🎯 ${p.goal}${p.subject ? " · 📚 " + p.subject : ""}</span></div>
       <button class="pub-join" onclick="joinPublic('${p.code}')">Rejoindre</button>
     </div>`).join("");
 }
-
 function joinPublic(code){
+  goTab("sessions");
   document.getElementById("joinCode").value = code;
   joinSession();
 }
 
-function getName(){ return document.getElementById("myName").value.trim() || "Anonyme"; }
+// ----- MULTIJOUEUR -----
 function sessKey(){ return "st_sess_" + currentCode; }
 function loadSess(){ try { return JSON.parse(lsGet(sessKey())) || null; } catch(e){ return null; } }
-
 function myStatus(){
+  if (manualAway) return "away";
   if (mode === "break") return "break";
   if (running) return "work";
   return "ready";
 }
-
 function writeMe(){
   if (!currentCode) return;
   const s = loadSess() || { name: sessionName, goal: goalText, members: {} };
@@ -531,18 +964,15 @@ function writeMe(){
   const now = Date.now();
   Object.keys(s.members).forEach(k => { if (now - s.members[k].ts > 8000) delete s.members[k]; });
   lsSet(sessKey(), JSON.stringify(s));
-  renderParticipants(s);
-  renderTasks(s);
-  checkBoost(s);
+  renderParticipants(s); renderTasks(s); checkBoost(s); renderHelp(s);
 }
-
 function renderParticipants(s){
   s = s || loadSess();
   const box = document.getElementById("participants");
   if (!s) { box.innerHTML = ""; return; }
   const now = Date.now();
-  const labels = { work: "en train de travailler 💪", break: "en pause ☕", ready: "prêt" };
-  const dots = { work: "dot work", break: "dot break", ready: "dot ready" };
+  const labels = { work: "en train de travailler 💪", break: "en pause ☕", ready: "prêt", away: "indisponible 🔴" };
+  const dots = { work: "dot work", break: "dot break", ready: "dot ready", away: "dot away" };
   box.innerHTML = Object.entries(s.members)
     .filter(([k, m]) => now - m.ts < 6000)
     .map(([k, m]) => `<div class="person"><span class="${dots[m.status]}"></span> ${k === myId ? m.name + " (toi)" : m.name} — ${labels[m.status]}</div>`)
@@ -552,13 +982,11 @@ function renderParticipants(s){
 function renderTasks(s){
   s = s || loadSess();
   const card = document.getElementById("tasksCard");
-  const box = document.getElementById("tasksList");
   if (!s || !s.tasks || !s.tasks.length) { card.style.display = "none"; return; }
   card.style.display = "block";
-  box.innerHTML = s.tasks.map((t, i) => `
+  document.getElementById("tasksList").innerHTML = s.tasks.map((t, i) => `
     <label class="task ${t.done ? "done" : ""}"><input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${i})"> <span>${t.t}</span></label>`).join("");
 }
-
 function toggleTask(i){
   const s = loadSess();
   if (!s || !s.tasks) return;
@@ -577,37 +1005,49 @@ function sendBoost(){
   checkBoost(s);
   showToast("💪 Encouragement envoyé !");
 }
-
 function checkBoost(s){
   const bc = document.getElementById("boostCount");
   if (s && s.lastBoost && s.lastBoost.ts > lastBoostTs) {
     lastBoostTs = s.lastBoost.ts;
     if (s.lastBoost.from !== getName()) showToast("💪 " + s.lastBoost.from + " t’envoie un 💪 !");
   }
-  bc.textContent = (s && s.boosts) ? "💪 Encouragements envoyés dans cette session : " + s.boosts : "";
+  bc.textContent = (s && s.boosts) ? "💪 Encouragements envoyés : " + s.boosts : "";
+}
+function sendHelp(){
+  if (!currentCode) return;
+  const msg = prompt("Sur quoi tu bloques ?");
+  if (!msg) return;
+  const s = loadSess(); if (!s) return;
+  s.help = { from: getName(), msg, ts: Date.now() };
+  lsSet(sessKey(), JSON.stringify(s));
+  lastHelpTs = s.help.ts;
+  renderHelp(s);
+  showToast("🆘 Appel à l’aide envoyé !");
+}
+function renderHelp(s){
+  const el = document.getElementById("helpLine");
+  if (s && s.help && Date.now() - s.help.ts < 120000) el.textContent = "🆘 " + s.help.from + " bloque sur : " + s.help.msg + " — envoie un 💪 !";
+  else el.textContent = "";
+  if (s && s.help && s.help.ts > lastHelpTs) {
+    lastHelpTs = s.help.ts;
+    if (s.help.from !== getName()) showToast("🆘 " + s.help.from + " a besoin d’aide !");
+  }
 }
 
 window.addEventListener("storage", e => {
   if (currentCode && e.key === sessKey()) {
     const s = loadSess();
-    renderParticipants(s);
-    renderTasks(s);
-    checkBoost(s);
+    renderParticipants(s); renderTasks(s); checkBoost(s); renderHelp(s);
   }
   if (e.key === "st_public") renderPublic();
   if (e.key === "st_board") renderBoard();
-  if (e.key === "st_plan") renderPlan();
+  if (e.key === "st_plan") { renderPlan(); renderAgenda(); }
 });
 
 function startHeartbeat(){
   clearInterval(heartbeat);
   heartbeat = setInterval(writeMe, 2000);
   writeMe();
-}
-
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
 }
 
 function makeCode() {
@@ -617,31 +1057,37 @@ function makeCode() {
   return c;
 }
 
-function showSessionMeta(when, invited) {
+function showSessionMeta(s) {
   const wEl = document.getElementById("sessWhen");
-  if (when) { wEl.style.display = "block"; wEl.textContent = "📅 " + fmtWhen(when); }
-  else wEl.style.display = "none";
+  if (s.when) { wEl.style.display = "block"; wEl.textContent = "📅 " + fmtWhen(s.when); } else wEl.style.display = "none";
   const iEl = document.getElementById("sessInvited");
-  if (invited && invited.length) { iEl.style.display = "block"; iEl.textContent = "👥 Invités : " + invited.join(", "); }
-  else iEl.style.display = "none";
+  if (s.invited && s.invited.length) { iEl.style.display = "block"; iEl.textContent = "👥 Invités : " + s.invited.join(", "); } else iEl.style.display = "none";
+  const suEl = document.getElementById("sessSubj");
+  if (s.subject) { suEl.style.display = "block"; suEl.textContent = "📚 " + s.subject; } else suEl.style.display = "none";
+  const dEl = document.getElementById("sessDiff");
+  if (s.diff) { dEl.style.display = "block"; dEl.textContent = "⚡ Difficulté : " + s.diff; } else dEl.style.display = "none";
 }
 
 function createSession() {
   const name = document.getElementById("sName").value.trim() || "Session de travail";
   const goal = document.getElementById("sGoal").value.trim() || "Avancer ensemble";
+  const subject = document.getElementById("sSubject").value.trim();
+  const diff = document.getElementById("sDiff").value;
   const tasks = document.getElementById("sTasks").value.split("\n").map(x => x.trim()).filter(Boolean).map(x => ({ t:x, done:false }));
   const when = document.getElementById("sWhen").value;
   const invited = document.getElementById("sInvited").value.split(",").map(s => s.trim()).filter(Boolean);
-  sessionName = name; goalText = goal;
+  sessionName = name; goalText = goal; currentSubject = subject;
   currentCode = makeCode();
-  lastBoostTs = Date.now();
+  lastBoostTs = Date.now(); lastHelpTs = Date.now();
   durationMin = parseInt(document.getElementById("sDuration").value);
   remaining = durationMin * 60;
-  mode = "work"; running = false; workedSec = 0;
-  lsSet(sessKey(), JSON.stringify({ name, goal, members: {}, when, invited, tasks }));
+  mode = "work"; running = false; workedSec = 0; manualAway = false;
+  document.getElementById("awayBtn").textContent = "🔴 Indisponible";
+  if (loadDayMin() >= 240) showToast("⏰ Déjà " + formatTotal(loadDayMin()) + " aujourd’hui : pense à l’équilibre travail/repos 🌿");
+  lsSet(sessKey(), JSON.stringify({ name, goal, subject, diff, members: {}, when, invited, tasks }));
   if (document.getElementById("sPublic").checked) {
     const list = loadPublic().filter(p => p.code !== currentCode);
-    list.unshift({ code: currentCode, name, goal, created: Date.now() });
+    list.unshift({ code: currentCode, name, goal, subject, created: Date.now() });
     savePublic(list);
   }
   if (when) {
@@ -653,32 +1099,35 @@ function createSession() {
   document.getElementById("sessName").textContent = name;
   document.getElementById("sessGoal").textContent = "🎯 " + goal;
   document.getElementById("sessCode").textContent = currentCode;
-  showSessionMeta(when, invited);
+  showSessionMeta({ when, invited, subject, diff });
   updateTimer(); updateStatus();
   startHeartbeat();
   showScreen("screen-session");
-  showToast(when ? "Session planifiée 📅 Code : " + currentCode : "Session créée ! Envoie le code à tes amis 🤝");
+  renderPlan(); renderAgenda();
+  showToast(when ? "Session planifiée 📅 Code : " + currentCode : "Session créée ! Code : " + currentCode + " 🤝");
 }
 
 function joinSession() {
   const code = document.getElementById("joinCode").value.trim().toUpperCase();
   if (code.length < 4) { showToast("Entre un code valide 😅"); return; }
   currentCode = code;
-  lastBoostTs = Date.now();
+  lastBoostTs = Date.now(); lastHelpTs = Date.now();
   const s = loadSess();
   if (!s) { currentCode = null; showToast("Session introuvable 😅 Crée-la d’abord dans une autre fenêtre !"); return; }
-  sessionName = s.name; goalText = s.goal;
-  durationMin = 50; remaining = 50 * 60; mode = "work"; running = false; workedSec = 0;
+  sessionName = s.name; goalText = s.goal; currentSubject = s.subject || "";
+  durationMin = 50; remaining = 50 * 60; mode = "work"; running = false; workedSec = 0; manualAway = false;
+  document.getElementById("awayBtn").textContent = "🔴 Indisponible";
   document.getElementById("sessName").textContent = s.name;
   document.getElementById("sessGoal").textContent = "🎯 " + s.goal;
   document.getElementById("sessCode").textContent = code;
-  showSessionMeta(s.when, s.invited);
+  showSessionMeta(s);
   updateTimer(); updateStatus();
   startHeartbeat();
   showScreen("screen-session");
   showToast("Tu as rejoint la session ! 💪");
 }
 
+// ----- TIMER -----
 function toggleTimer() {
   running = !running;
   document.getElementById("startBtn").textContent = running ? "⏸️ Pause" : "▶️ Lancer";
@@ -686,13 +1135,13 @@ function toggleTimer() {
   else clearInterval(interval);
   updateStatus();
 }
-
 function tick() {
   if (mode === "work") workedSec++;
   remaining--;
   if (remaining <= 0) {
     clearInterval(interval); running = false;
     document.getElementById("startBtn").textContent = "▶️ Lancer";
+    beep();
     if (mode === "work") {
       commitWork();
       showToast("🎉 Temps de travail terminé !");
@@ -705,35 +1154,31 @@ function tick() {
   }
   updateTimer();
 }
-
 function toggleMode() { switchMode(mode === "work" ? "break" : "work"); }
-
 function switchMode(m) {
   mode = m;
   remaining = m === "work" ? durationMin * 60 : 5 * 60;
   updateTimer(); updateStatus();
 }
-
 function updateTimer() {
   const m = String(Math.floor(remaining / 60)).padStart(2, "0");
   const s = String(remaining % 60).padStart(2, "0");
   document.getElementById("timer").textContent = m + ":" + s;
   const total = mode === "work" ? durationMin * 60 : 300;
-  const p = Math.max(0, remaining / total);
-  document.getElementById("ringFg").style.strokeDashoffset = RING * (1 - p);
+  document.getElementById("ringFg").style.strokeDashoffset = RING * (1 - Math.max(0, remaining / total));
 }
-
 function updateStatus() {
   const st = document.getElementById("status");
   const mb = document.getElementById("modeBtn");
-  if (mode === "work") {
+  if (manualAway) { st.textContent = "🔴 Indisponible"; st.className = "status break"; }
+  else if (mode === "work") {
     st.textContent = running ? "💪 Tu travailles" : "💪 Prêt à travailler";
     st.className = "status work";
-    mb.textContent = "☕ Faire une pause";
+    mb.textContent = "☕ Pause";
   } else {
     st.textContent = "☕ En pause";
     st.className = "status break";
-    mb.textContent = "💪 Reprendre le travail";
+    mb.textContent = "💪 Reprendre";
   }
   writeMe();
 }
@@ -746,9 +1191,11 @@ function endSession() {
     savePublic(loadPublic().filter(p => p.code !== currentCode));
   }
   clearInterval(heartbeat); clearInterval(interval);
-  running = false; currentCode = null;
-  showScreen("screen-home");
-  renderStats(); renderPublic(); renderBoard(); renderPlan(); renderDaily();
+  running = false; currentCode = null; manualAway = false;
+  document.body.classList.remove("focus");
+  document.getElementById("focusBtn").textContent = "🌙 Mode focus";
+  goTab("home");
+  renderStats(); renderPublic(); renderBoard(); renderPlan(); renderDaily(); renderProfile(); renderSubjects(); renderAgenda(); renderTodo(); renderWeek();
 }
 
 function showToast(msg) {
@@ -758,15 +1205,18 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove("show"), 3000);
 }
 
-const nameInput = document.getElementById("myName");
-nameInput.value = lsGet("st_name") || "";
-nameInput.addEventListener("input", () => lsSet("st_name", nameInput.value));
-renderStats();
-renderPublic();
-renderBoard();
-renderPlan();
-renderDaily();
+// ----- INIT -----
+const st = loadSettings();
+document.getElementById("setSound").checked = st.sound !== false;
+document.getElementById("setDur").value = String(st.dur || 50);
+document.getElementById("setName").value = lsGet("st_name") || "";
+document.getElementById("setDaily").value = loadDaily().goal;
+document.getElementById("coachInput").addEventListener("keydown", e => { if (e.key === "Enter") coachSend(); });
+refreshNames();
+renderStats(); renderDaily(); renderPublic(); renderBoard(); renderPlan();
+renderProfile(); renderSubjects(); renderAgenda(); renderTodo(); renderWeek();
 checkReminders();
+coachMsg(greet(), "bot");
 </script>
 </body>
 </html>
